@@ -12,7 +12,7 @@ part of 'api_service.dart';
 
 class _ApiService implements ApiService {
   _ApiService(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'https://dynamico.cloud/api.beyti/api/';
+    baseUrl ??= 'https://dynamico.cloud/api.beyti/';
   }
 
   final Dio _dio;
@@ -37,7 +37,7 @@ class _ApiService implements ApiService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'Auth/VerifyAccountAuth',
+            'api/Auth/VerifyAccountAuth',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -65,7 +65,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'auth/Login',
+            'api/Auth/Login',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -95,7 +95,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'auth/refresh-token',
+            'api/Auth/refresh-token',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -122,7 +122,7 @@ class _ApiService implements ApiService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'Auth/logout',
+            'api/Auth/logout',
             queryParameters: queryParameters,
             data: _data,
           )

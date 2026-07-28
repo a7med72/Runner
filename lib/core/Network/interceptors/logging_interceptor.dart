@@ -9,7 +9,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 /// Features:
 /// - Pretty formatted request/response logs
 /// - Request/response headers
-/// - Request/response body
+/// - Request/response body (truncated if too large)
 /// - Error logging
 /// - Only active in debug mode
 class LoggingInterceptor {
@@ -22,6 +22,17 @@ class LoggingInterceptor {
       error: kDebugMode,
       compact: true,
       maxWidth: 90,
+      // Limit response body size to prevent huge logs
+      logPrint: (object) {
+        if (object is String && object.length > 5000) {
+          // Truncate large responses
+          debugPrint(
+            '${object.substring(0, 5000)}... [Response truncated - too large]',
+          );
+        } else {
+          debugPrint(object.toString());
+        }
+      },
       // Filter sensitive data from logs
       filter: (options, args) {
         // Don't log if in release mode

@@ -10,22 +10,25 @@ class Login extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        constraints: const BoxConstraints.expand(),
+        decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/images/background.png'),
             fit: BoxFit.cover,
           ),
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
-              children: [
-                100.vh,
-                Image.asset('assets/images/icon.png', width: 200),
-                40.vh,
-                PageFieldLogin(),
-              ],
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: Column(
+                children: [
+                  100.vh,
+                  Image.asset('assets/images/beyti.png', width: 200),
+                  40.vh,
+                  PageFieldLogin(),
+                ],
+              ),
             ),
           ),
         ),

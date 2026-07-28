@@ -8,7 +8,7 @@ part of 'login_response.dart';
 
 LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
     LoginResponse(
-      message: json['message'] as String,
+      message: json['message'] as String?,
       data: json['data'],
       isPassed: json['isPassed'] as bool,
     );
@@ -21,19 +21,21 @@ Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) =>
     };
 
 LoginData _$LoginDataFromJson(Map<String, dynamic> json) => LoginData(
-  token: json['token'],
-  refreshToken: json['refresh_token'],
+  userId: json['userId'],
+  resetToken: json['resetToken'],
+  tokenExpireDate: json['token_ExpireDate'],
   username: json['username'],
-  email: json['email'],
-  authType: json['authType'],
+  userEmail: json['userEmail'],
+  userType: json['userType'],
   url: json['url'],
 );
 
 Map<String, dynamic> _$LoginDataToJson(LoginData instance) => <String, dynamic>{
-  'token': instance.token,
-  'refresh_token': instance.refreshToken,
+  'userId': instance.userId,
+  'resetToken': instance.resetToken,
+  'token_ExpireDate': instance.tokenExpireDate,
   'username': instance.username,
-  'email': instance.email,
-  'authType': instance.authType,
+  'userEmail': instance.userEmail,
+  'userType': instance.userType,
   'url': instance.url,
 };

@@ -6,7 +6,6 @@ import 'package:runnerapp/Feature/Auth/data/models/login_response.dart';
 import 'package:runnerapp/Feature/Auth/data/models/refresh_token_request.dart';
 import 'package:runnerapp/Feature/Auth/data/models/refresh_token_response.dart';
 import 'package:runnerapp/Feature/Auth/data/models/valid_email_response.dart';
-import 'package:runnerapp/Feature/Auth/data/models/valid_email_response.dart';
 
 part 'api_service.g.dart';
 

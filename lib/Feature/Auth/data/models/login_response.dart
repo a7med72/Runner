@@ -4,16 +4,12 @@ part 'login_response.g.dart';
 
 @JsonSerializable()
 class LoginResponse {
-  final String message;
+  final String? message;
   @JsonKey(name: 'data')
   final dynamic data;
   final bool isPassed;
 
-  const LoginResponse({
-    required this.message,
-    this.data,
-    required this.isPassed,
-  });
+  const LoginResponse({this.message, this.data, required this.isPassed});
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) =>
       _$LoginResponseFromJson(json);
@@ -35,7 +31,8 @@ class LoginResponse {
   String? get token {
     if (data is Map<String, dynamic>) {
       final map = data as Map<String, dynamic>;
-      return map['token']?.toString();
+      // Try both 'resetToken' and 'token' fields
+      return map['resetToken']?.toString() ?? map['token']?.toString();
     }
     return null;
   }
@@ -43,25 +40,28 @@ class LoginResponse {
 
 @JsonSerializable()
 class LoginData {
-  @JsonKey(name: 'token')
-  final dynamic token;
-  @JsonKey(name: 'refresh_token')
-  final dynamic refreshToken;
+  @JsonKey(name: 'userId')
+  final dynamic userId;
+  @JsonKey(name: 'resetToken')
+  final dynamic resetToken;
+  @JsonKey(name: 'token_ExpireDate')
+  final dynamic tokenExpireDate;
   @JsonKey(name: 'username')
   final dynamic username;
-  @JsonKey(name: 'email')
-  final dynamic email;
-  @JsonKey(name: 'authType')
-  final dynamic authType;
+  @JsonKey(name: 'userEmail')
+  final dynamic userEmail;
+  @JsonKey(name: 'userType')
+  final dynamic userType;
   @JsonKey(name: 'url')
   final dynamic url;
 
   LoginData({
-    this.token,
-    this.refreshToken,
+    this.userId,
+    this.resetToken,
+    this.tokenExpireDate,
     this.username,
-    this.email,
-    this.authType,
+    this.userEmail,
+    this.userType,
     this.url,
   });
 

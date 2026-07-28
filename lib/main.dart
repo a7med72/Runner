@@ -6,7 +6,7 @@ import 'package:runnerapp/core/Routing/app_routre.dart';
 import 'package:runnerapp/core/Thems/theme_cubit.dart';
 import 'package:runnerapp/runner_app.dart';
 
-import 'core/Localization/locale_service.dart';
+import 'package:runnerapp/core/Localization/locale_service.dart';
 
 void main() async {
   // Ensure Flutter bindings are initialized

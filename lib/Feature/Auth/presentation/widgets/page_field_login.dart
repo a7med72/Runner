@@ -25,6 +25,7 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
 
   // Track if email is verified
   bool isEmailVerified = false;
+  bool obscureText = true;
 
   @override
   void initState() {
@@ -108,11 +109,11 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    action: SnackBarAction(
-                      label: 'OK',
-                      textColor: Colors.white,
-                      onPressed: () {},
-                    ),
+                    // action: SnackBarAction(
+                    //   label: 'OK',
+                    //   textColor: Colors.white,
+                    //   onPressed: () {},
+                    // ),
                   ),
                 );
               }
@@ -120,36 +121,32 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
           },
           loginSuccess: (success) {
             print(
-              '✅ LoginSuccess in UI: isPassed=${success.response.isPassed}, message="${success.response.message}"',
+              '✅ LoginSuccess in UI: isPassed=${success.response.isPassed}, message="${success.response.message ?? 'null'}"',
             );
 
             // Check if login passed
-            if (success.response.isPassed) {
+            if (success.response.isPassed == true) {
               // Navigate to home after successful login
               print('✅ Login successful! Navigating to home...');
               Navigator.pushReplacementNamed(context, Routre.navigationBar);
             } else {
+              final errorMessage = success.response.message ?? 'Login failed';
+
               // Check if message is about same user logged in
-              if (success.response.message.toLowerCase().contains(
-                    'same user',
-                  ) ||
-                  success.response.message.toLowerCase().contains(
-                    'different device',
-                  )) {
+              if (errorMessage.toLowerCase().contains('same user') ||
+                  errorMessage.toLowerCase().contains('different device')) {
                 // Show dialog with logout & login option
-                _showLogoutAndLoginDialog(context, success.response.message);
+                _showLogoutAndLoginDialog(context, errorMessage);
               } else {
                 // Show error message in snackbar for other errors
-                print(
-                  '❌ Login failed - showing snackbar: "${success.response.message}"',
-                );
+                print('❌ Login failed - showing snackbar: "$errorMessage"');
 
                 ScaffoldMessenger.of(context).clearSnackBars();
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      success.response.message,
+                      errorMessage,
                       style: TextStyle(color: Colors.white, fontSize: 16),
                     ),
                     backgroundColor: Colors.red.shade700,
@@ -159,11 +156,11 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    action: SnackBarAction(
-                      label: 'OK',
-                      textColor: Colors.white,
-                      onPressed: () {},
-                    ),
+                    // action: SnackBarAction(
+                    //   label: 'OK',
+                    //   textColor: Colors.white,
+                    //   onPressed: () {},
+                    // ),
                   ),
                 );
               }
@@ -209,9 +206,21 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
               if (isEmailVerified) ...[
                 TextFieldCustomer(
                   controller: controllerPassword,
-                  obscureText: true,
+                  obscureText: obscureText,
+                  suffixIcon: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        obscureText = !obscureText;
+                      });
+                    },
+                    child: Icon(
+                      color: context.extraColors.text,
+                      obscureText ? Icons.visibility_off : Icons.visibility,
+                    ),
+                  ),
                   validator: AppValidator.password,
                   hintText: context.tr("password"),
+                  labelText: context.tr("password"),
                 ),
                 2.vh,
                 Align(
@@ -237,27 +246,11 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
               ButtonCustomer(
                 onPressed: isLoading ? null : () => _handleSubmit(context),
                 text: isLoading
-                    ? 'Loading...'
+                    ? context.tr('Loading...')
                     : isEmailVerified
                     ? context.tr('login')
                     : context.tr('continue'),
               ),
-
-              // Show back button if email is verified
-              if (isEmailVerified) ...[
-                10.vh,
-                TextButton(
-                  onPressed: isLoading
-                      ? null
-                      : () {
-                          setState(() {
-                            isEmailVerified = false;
-                            controllerPassword.clear();
-                          });
-                        },
-                  child: Text('Change Email'),
-                ),
-              ],
             ],
           ),
         );
@@ -271,16 +264,10 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          'Session Conflict',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message, style: TextStyle(fontSize: 16)),
-            16.vh,
             Text(
               'Do you want to logout the other device and login here?',
               style: TextStyle(fontSize: 14, color: Colors.grey[700]),
@@ -291,6 +278,10 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
+
+              // Call logout to end the other session
+              context.read<AuthCubit>().logout(controllerEmail.text.trim());
+
               // Optionally clear the email field or reset state
             },
             child: Text('Cancel', style: TextStyle(color: Colors.grey)),
@@ -299,23 +290,19 @@ class _PageFieldLoginState extends State<PageFieldLogin> {
             onPressed: () {
               Navigator.of(dialogContext).pop();
 
-              // Call logout for the other session and then login
-              // Assuming the password field is already shown
+              // Call logout for the other session with username, then login
+              context.read<AuthCubit>().logout(controllerEmail.text.trim());
+
+              // Automatically proceed with login
               setState(() {
                 isEmailVerified = true;
               });
 
-              // If you need to automatically login after logout, you can:
-              // 1. First call a logout API for the other session
-              // 2. Then call login
-              // For now, just show the password field
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Please enter your password to login'),
-                  backgroundColor: Colors.blue,
-                  duration: Duration(seconds: 2),
-                ),
+              // Call login after logout
+              context.read<AuthCubit>().login(
+                email: controllerEmail.text.trim(),
+                password: controllerPassword.text,
+                appName: "PWA",
               );
             },
             style: ElevatedButton.styleFrom(

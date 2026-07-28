@@ -5,6 +5,7 @@ import 'package:runnerapp/core/Network/interceptors/error_interceptor.dart';
 import 'package:runnerapp/core/Network/interceptors/logging_interceptor.dart';
 import 'package:runnerapp/core/Network/interceptors/refresh_token_interceptor.dart';
 import 'package:runnerapp/core/Network/interceptors/retry_interceptor.dart';
+import 'package:runnerapp/core/Network/interceptors/session_conflict_interceptor.dart';
 
 /// Main Dio client for API requests.
 ///
@@ -23,7 +24,10 @@ class DioClient {
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
         connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(
+          seconds: 60,
+        ), // Increased for large responses
+        sendTimeout: const Duration(seconds: 30),
         headers: {"Content-Type": "application/json"},
       ),
     );
@@ -35,16 +39,19 @@ class DioClient {
       // 1. Retry interceptor (outermost - catches errors first on response)
       RetryInterceptor(maxRetries: 3),
 
-      // 2. Auth interceptor (adds token to requests)
+      // 2. Session conflict interceptor (handles 424 status globally)
+      SessionConflictInterceptor(),
+
+      // 3. Auth interceptor (adds token to requests)
       AuthInterceptor(),
 
-      // 3. Refresh token interceptor (handles 401 responses)
+      // 4. Refresh token interceptor (handles 401 responses)
       RefreshTokenInterceptor(dio),
 
-      // 4. Error interceptor (transforms errors)
+      // 5. Error interceptor (transforms errors)
       ErrorInterceptor(),
 
-      // 5. Logging interceptor (logs everything - innermost)
+      // 6. Logging interceptor (logs everything - innermost)
       LoggingInterceptor.create(),
     ]);
   }

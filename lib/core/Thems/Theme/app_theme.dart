@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:runnerapp/core/Thems/Colors/app_colors.dart';
 import 'package:runnerapp/core/Thems/Colors/color_scheme.dart';
@@ -11,7 +10,7 @@ class AppTheme {
 
     extensions: [
       AppExtraColors(
-        success: AppColors.successLight,
+        success: AppColors.secondaryLight,
         warning: AppColors.warningLight,
         text: AppColors.onBackgroundTextLight,
         borderColor: AppColors.outlineLight,
@@ -25,7 +24,7 @@ class AppTheme {
 
     extensions: [
       AppExtraColors(
-        success: AppColors.successDark,
+        success: AppColors.secondaryDark,
         warning: AppColors.warningDark,
         text: AppColors.ponbackgroundTextDark,
         borderColor: AppColors.outlineDark,

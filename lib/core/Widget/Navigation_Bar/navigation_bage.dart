@@ -5,13 +5,13 @@ import 'package:runnerapp/core/Widget/Navigation_Bar/navigation_bar_button.dart'
 import 'package:runnerapp/core/Widget/Navigation_Bar/navigation_cubit.dart';
 import 'package:runnerapp/core/Widget/Navigation_Bar/navigation_state.dart';
 
+import '../../../Feature/Planner/presentation/pages/planner.dart';
+import '../../../Feature/Setting/presentation/pages/setting.dart';
+
 class NavigationPage extends StatelessWidget {
   const NavigationPage({super.key});
 
-  final pages = const [
-    Home(),
-   
-  ];
+  final pages = const [Home(), Planner(), Setting()];
 
   @override
   Widget build(BuildContext context) {
@@ -19,11 +19,16 @@ class NavigationPage extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<NavigationCubit>();
 
+        // Ensure index is within valid range
+        final index = cubit.currentIndex.clamp(0, pages.length - 1);
+
         return Scaffold(
-          body: IndexedStack(index: cubit.currentIndex, children: pages),
+          body: SafeArea(
+            child: IndexedStack(index: index, children: pages),
+          ),
 
           bottomNavigationBar: BottomNavBar(
-            index: cubit.currentIndex,
+            index: index,
             onTap: cubit.changeTab,
           ),
         );

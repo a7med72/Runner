@@ -35,7 +35,7 @@ class AppColors {
   static const Color outlineLight = Color(0xff727783);
   static const Color outlineVariantLight = Color(0xffC2C6D4);
   //Functional Colors
-  static const Color successLight = Color(0x0088e788);
+  static const Color successLight = Color(0x005BAC6B);
 
   ///Error Colors
   static const Color errorLight = Color(0xffBA1A1A);
